@@ -1,68 +1,96 @@
 # NWN:EE Co-op Achievement Fixes
 
-In the Neverwinter Nights: Enhanced Edition original campaign, several story
-achievements are only unlocked for one player in a co-op game: whoever is in the
-chapter-ending conversation, or the first player in the server's list (usually the
-host). This mod unlocks them for every connected player.
+In the Neverwinter Nights: Enhanced Edition official campaigns, several story and boss
+achievements are only unlocked for one player in a co-op game: the first player in the
+server's list (usually the host), the player standing nearest the boss, or whoever is
+in the chapter-ending conversation. This mod fixes the scripts so they unlock for every
+connected player.
 
 Only the host needs to install it. Other players join as normal.
 
 ## Achievements fixed
 
-| Chapter | Achievement | Unlocked for everyone when |
+| Campaign | Achievement | Was given to |
 |---|---|---|
-| Prelude | Graduate with Bloody Honours | Fenthick's graduation conversation |
-| Chapter 1 | Silence the Wailing | Desther's surrender conversation |
-| Chapter 2 | New Servant of Evil | Aarin's conversation after Aribeth falls |
-| Chapter 3 | Words Have Power | Aarin's conversation when the last Word of Power is delivered |
-| Chapter 4 | Morag is No More | Haedraline's final conversation after Morag dies |
-| Chapter 4 | Hardcore Morag | Same, if the game is on Hardcore D&D rules or harder |
+| Prelude | Graduate with Bloody Honours | The player in the conversation |
+| Chapter 1 | Silence the Wailing | The player in the conversation |
+| Chapter 2 | New Servant of Evil | The player in the conversation |
+| Chapter 3 | Words Have Power | The player in the conversation |
+| Chapter 4 | Morag is No More | The host |
+| Chapter 4 | Hardcore Morag | The host |
+| Shadows of Undrentide | Undrentide Under Rubble | The player nearest Heurodis |
+| Shadows of Undrentide | Hardcore Heurodis | The player nearest Heurodis |
+| Hordes of the Underdark | Hardcore Mephistopheles | The player in the conversation |
 
-**Not covered:** the expansions' boss achievements (Undrentide Under Rubble, Hardcore
-Heurodis, Hardcore Mephistopheles). Their endings run campaign-owned scripts only, so
-there is nothing an override can hook into. Mephisto-Fallen already works for everyone.
+Each unlock happens at the same moment as in the original game.
 
 **Left alone on purpose:** achievements that belong to one player, such as the baby
 achievements, Hoard Mode, No Worker's Comp and These Swords are Poorly Balanced.
 
 ## Install
 
-**Steam Workshop:** subscribe to the item (link to come).
+**Steam Workshop:** subscribe to the item (link to come). Steam must be running while
+you play, or the game doesn't load Workshop content.
 
-**Manual:** copy the two `.ncs` files from `CoopAchievementFixes/override/` into the
-`override` folder in your NWN user directory:
+**Manual:** copy the 15 `.ncs` files from `CoopAchievementFixes/development/` into the
+`development` folder in your NWN user directory:
 
-- Windows: `Documents\Neverwinter Nights\override\`
-- Linux: `~/.local/share/Neverwinter Nights/override/`
-- macOS: `~/Documents/Neverwinter Nights/override/`
+- Windows: `Documents\Neverwinter Nights\development\`
+- Linux: `~/.local/share/Neverwinter Nights/development/`
+- macOS: `~/Documents/Neverwinter Nights/development/`
 
-To uninstall, unsubscribe or delete those two files.
+To uninstall, unsubscribe or delete those 15 files.
 
-## How it works
+## Why the development folder
 
-The campaign modules contain their own copies of most of their scripts, and those
-outrank anything in `override`, so the scripts that hand out the achievements can't be
-replaced directly. But the ending conversations also use two standard base-game
-dialog checks that the modules don't ship: `nw_d2_intl` and `nw_d2_intn` (does the
-speaker have low or normal Intelligence). An override copy of those does run inside
-the campaign.
+The campaign modules contain their own copies of these scripts, and a module's
+contents outrank the `override` folder, so a normal override mod is ignored. The
+`development` folder is the one location that outranks the module (and saved
+games). That also means the fix works on existing saves.
 
-The replacements return exactly what the originals do. Before returning, they call
-`CoopAch_Check()` (`src/coopach_inc.nss`). That checks the module, the NPC being
-talked to and that chapter's plot state, and unlocks the achievement for every
-connected player only when the conversation is that chapter's ending. Everywhere
-else, including every other module, it does nothing.
+For Workshop items, the game merges each subscribed item's subfolders into the
+folder of the same name: `override/` into override, `hak/` into hak, and so on. It
+has no list of allowed names, so an item's `development/` folder is loaded at
+development priority. That comes from reading the game's code
+(`CSteamInternal::GetSubdirForAlias` / `GetWorkshopPathsForAlias`); it isn't
+documented by Beamdog.
+
+## What changed
+
+Each script is Beamdog's original with the single-player award replaced by a loop
+over every connected player. Nothing else is changed: every engine call in the
+originals is still there.
+
+| Script | Module | Change |
+|---|---|---|
+| `m1q0efentclg01` | Prelude | Graduate with Bloody Honours for all players |
+| `achievement_plot` | Chapters 1–3 endings | Chapter achievements for all players |
+| `m4q1d08_moragdea` | Chapter 4 | Hardcore Morag for all players |
+| `m4gameover` | Chapter 4 | Morag is No More for all players |
+| `ud_heurodis` | SoU Chapter 2 | Undrentide Under Rubble and Hardcore Heurodis for all players |
+| `h9a_meph_death2`, `h9a_meph_fate1`–`9` | HotU Chapter 3 | Rebuilt with the patched `hx_inc_meph` include: Hardcore Mephistopheles for all players |
+
+Each of these names is only used by its own campaign module, so the mod doesn't
+affect anything else.
 
 ## Caveats
 
-- **Timing:** the achievement unlocks during the ending conversation, not at the exact
-  original moment. For Hardcore Morag, the difficulty is checked at Haedraline's
-  final conversation rather than at the kill.
-- **Conflicts:** another mod that replaces `nw_d2_intl` or `nw_d2_intn` would
-  conflict. These scripts are rarely modded, but if it happens, add `CoopAch_Check();`
-  to the other version and recompile.
-- **Untested in a live co-op game.** The gates were worked out from the campaign's
-  dialog trees and scripts, not observed in play. Reports welcome.
+- **Untested in a live co-op game.** The changes were checked by disassembling the
+  compiled scripts, not observed in play. Reports welcome.
+- **Workshop loading** of `development/` comes from reading the game's code. If it
+  turns out not to load, use the manual install, or the fallback below.
+- The `development` folder is meant for module development, so it applies to every
+  module you run. These script names only exist in the official campaigns.
+- Another mod that replaces any of these 15 scripts would conflict.
+
+## Fallback: override hooks
+
+`fallback/` holds an alternative that works from the normal `override` folder. It
+replaces two base-game dialog checks (`nw_d2_intl`, `nw_d2_intn`) that the
+campaign modules don't ship. Their results are unchanged, but they also unlock the
+achievements for everyone during each chapter's ending conversation. It covers the
+Prelude, Chapters 1–3, Morag is No More and Hardcore Morag, not the expansion bosses.
+It is not part of the Workshop item.
 
 ## Building
 
@@ -73,12 +101,11 @@ and a game install:
 NWN_SCRIPT_COMP=/path/to/nwn_script_comp NWN_ROOT="/path/to/Neverwinter Nights" ./build.sh
 ```
 
-The scripts are compiled against the base game only, not a campaign module, because
-they replace base-game scripts everywhere.
+Each patched script is compiled against its own campaign module.
 
 ## Publishing to the Workshop
 
-`CoopAchievementFixes/` is laid out as a Workshop item: `override/` with the
+`CoopAchievementFixes/` is laid out as a Workshop item: `development/` with the 15
 compiled scripts, and `thumbnail.png`. In game, open the console with `~` and run:
 
 ```
@@ -88,3 +115,7 @@ WorkshopUpload /full/path/to/CoopAchievementFixes
 The item is named after the folder. Running it again with the same folder updates
 the existing item. Set the title, description and visibility on the item's Workshop
 page afterwards.
+
+To check the item loads: publish it as private, subscribe, remove any local copies
+from your own `development` folder, start the game, press Ctrl+Shift+F12 and open
+**Resman**. `m4gameover.ncs` should resolve from the Workshop item's folder.
