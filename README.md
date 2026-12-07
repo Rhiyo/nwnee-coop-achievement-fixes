@@ -29,7 +29,7 @@ achievements, Hoard Mode, No Worker's Comp and These Swords are Poorly Balanced.
 
 ## Install
 
-**Steam Workshop:** subscribe to the item (link to come). Steam must be running while
+**Steam Workshop:** subscribe to [Co-op Achievement Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3852281630). Steam must be running while
 you play, or the game doesn't load Workshop content.
 
 **Manual:** copy the 15 `.ncs` files from `CoopAchievementFixes/development/` into the
