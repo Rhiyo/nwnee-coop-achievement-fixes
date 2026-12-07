@@ -51,9 +51,10 @@ games). That also means the fix works on existing saves.
 For Workshop items, the game merges each subscribed item's subfolders into the
 folder of the same name: `override/` into override, `hak/` into hak, and so on. It
 has no list of allowed names, so an item's `development/` folder is loaded at
-development priority. That comes from reading the game's code
-(`CSteamInternal::GetSubdirForAlias` / `GetWorkshopPathsForAlias`); it isn't
-documented by Beamdog.
+development priority. Beamdog doesn't document this; it comes from the game's code
+(`CSteamInternal::GetSubdirForAlias` / `GetWorkshopPathsForAlias`). It's confirmed
+in practice: with the item subscribed and the local `development` folder empty, the
+game's startup log shows `KeyTable DEVELOPMENT: = ... ID: 71000000, Entries: 15`.
 
 ## What changed
 
@@ -77,8 +78,9 @@ affect anything else.
 
 - **Untested in a live co-op game.** The changes were checked by disassembling the
   compiled scripts, not observed in play. Reports welcome.
-- **Workshop loading** of `development/` comes from reading the game's code. If it
-  turns out not to load, use the manual install, or the fallback below.
+- **Workshop loading** depends on undocumented engine behaviour. It works in the
+  current game version (confirmed above), but a future patch could change it. If it
+  stops working, use the manual install, or the fallback below.
 - The `development` folder is meant for module development, so it applies to every
   module you run. These script names only exist in the official campaigns.
 - Another mod that replaces any of these 15 scripts would conflict.
@@ -116,6 +118,8 @@ The item is named after the folder. Running it again with the same folder update
 the existing item. Set the title, description and visibility on the item's Workshop
 page afterwards.
 
-To check the item loads: publish it as private, subscribe, remove any local copies
-from your own `development` folder, start the game, press Ctrl+Shift+F12 and open
-**Resman**. `m4gameover.ncs` should resolve from the Workshop item's folder.
+To check the item loads: subscribe, remove any local copies from your own
+`development` folder, start the game through Steam, and look in
+`logs/nwengineLog.txt` in your NWN user directory. The `KeyTable DEVELOPMENT:` line
+should show `Entries: 15`. Steam only refreshes the subscription list when the game
+starts, so after subscribing you may need to launch the game twice.
